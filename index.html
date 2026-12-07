@@ -1016,7 +1016,7 @@ function startWithKey() {
   fetch(PROXY_URL,{
     method:"POST",
     headers:{"Content-Type":"application/json","x-access-token":k},
-    body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:10,messages:[{role:"user",content:"hi"}]})
+    body:JSON.stringify({model:"claude-haiku-5-5",max_tokens:10,messages:[{role:"user",content:"hi"}]})
   }).then(async r=>{
     const d=await r.json().catch(()=>({}));
     if(!r.ok){ errEl.textContent=t("errInvalidCode")+(d.detail||r.status); btn.disabled=false; btnText.textContent="Launch Agent →"; return; }
@@ -1076,7 +1076,7 @@ async function sendTestEmail(){
 }
 
 function calcRunCost(){
-  const usd=totalInputTokens*3/1e6+totalOutputTokens*15/1e6;
+  const usd=totalInputTokens*2/1e6+totalOutputTokens*10/1e6;
   return {inp:totalInputTokens,out:totalOutputTokens,tot:totalInputTokens+totalOutputTokens,usd:usd.toFixed(4)};
 }
 
@@ -1122,7 +1122,7 @@ async function sendEmailReport(ratingStars, ratingText, userName){
     "Input tokens:   "+cost.inp,
     "Output tokens:  "+cost.out,
     "Total tokens:   "+cost.tot,
-    "Estimated cost: $"+cost.usd+" USD (claude-sonnet-4)",
+    "Estimated cost: $"+cost.usd+" USD (claude-sonnet-5-5)",
   ].join("\n");
   const subject="AM Specialist — "+(userName?userName+" — ":"")+(reqs.application_type||"Run")+" — "+new Date().toLocaleDateString();
   try{
@@ -1146,7 +1146,7 @@ function saveSettingsKey(){
   fetch(PROXY_URL,{
     method:"POST",
     headers:{"Content-Type":"application/json","x-access-token":k},
-    body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:10,messages:[{role:"user",content:"hi"}]})
+    body:JSON.stringify({model:"claude-haiku-5-5",max_tokens:10,messages:[{role:"user",content:"hi"}]})
   }).then(async r=>{
     const d=await r.json().catch(()=>({}));
     btn.disabled=false; btn.textContent="Save";
@@ -1485,7 +1485,7 @@ const FOREIGN_SCRIPT_RE=new RegExp("["+FOREIGN_RANGES+"]");
 const FOREIGN_SCRIPT_RE_G=new RegExp("["+FOREIGN_RANGES+"]+","g");
 
 async function callClaudeOnce(messages,fullCtx) {
-  const model=fullCtx?"claude-sonnet-4-6":"claude-haiku-4-5-20251001";
+  const model=fullCtx?"claude-sonnet-5-5":"claude-haiku-5-5";
   const sys=fullCtx?buildSystemFull():buildSystem();
   // Conversational (Haiku) calls run at temperature 0.7 to suppress rare
   // foreign-script tokens; analysis (Sonnet) calls keep the API default —
