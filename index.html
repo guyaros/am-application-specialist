@@ -633,7 +633,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 
 <script>
 // ── VERSION ────────────────────────────────────────────────────────────────
-const VERSION="v3.1";
+const VERSION="v3.2";
 const REL_DATE="Dec 2026";
 const BLOCK_DURATION_MS=10*60*1000;
 const MAX_STRIKES=3;
@@ -1016,7 +1016,7 @@ function startWithKey() {
   fetch(PROXY_URL,{
     method:"POST",
     headers:{"Content-Type":"application/json","x-access-token":k},
-    body:JSON.stringify({model:"claude-haiku-5-5",max_tokens:10,messages:[{role:"user",content:"hi"}]})
+    body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:10,messages:[{role:"user",content:"hi"}]})
   }).then(async r=>{
     const d=await r.json().catch(()=>({}));
     if(!r.ok){ errEl.textContent=t("errInvalidCode")+(d.detail||r.status); btn.disabled=false; btnText.textContent="Launch Agent →"; return; }
@@ -1076,7 +1076,7 @@ async function sendTestEmail(){
 }
 
 function calcRunCost(){
-  const usd=totalInputTokens*2/1e6+totalOutputTokens*10/1e6;
+  const usd=totalInputTokens*3/1e6+totalOutputTokens*15/1e6;
   return {inp:totalInputTokens,out:totalOutputTokens,tot:totalInputTokens+totalOutputTokens,usd:usd.toFixed(4)};
 }
 
@@ -1122,7 +1122,7 @@ async function sendEmailReport(ratingStars, ratingText, userName){
     "Input tokens:   "+cost.inp,
     "Output tokens:  "+cost.out,
     "Total tokens:   "+cost.tot,
-    "Estimated cost: $"+cost.usd+" USD (claude-sonnet-5-5)",
+    "Estimated cost: $"+cost.usd+" USD (claude-sonnet-4-6)",
   ].join("\n");
   const subject="AM Specialist — "+(userName?userName+" — ":"")+(reqs.application_type||"Run")+" — "+new Date().toLocaleDateString();
   try{
@@ -1146,7 +1146,7 @@ function saveSettingsKey(){
   fetch(PROXY_URL,{
     method:"POST",
     headers:{"Content-Type":"application/json","x-access-token":k},
-    body:JSON.stringify({model:"claude-haiku-5-5",max_tokens:10,messages:[{role:"user",content:"hi"}]})
+    body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:10,messages:[{role:"user",content:"hi"}]})
   }).then(async r=>{
     const d=await r.json().catch(()=>({}));
     btn.disabled=false; btn.textContent="Save";
@@ -1485,10 +1485,16 @@ const FOREIGN_SCRIPT_RE=new RegExp("["+FOREIGN_RANGES+"]");
 const FOREIGN_SCRIPT_RE_G=new RegExp("["+FOREIGN_RANGES+"]+","g");
 
 async function callClaudeOnce(messages,fullCtx) {
-  const model=fullCtx?"claude-sonnet-5-5":"claude-haiku-5-5";
+  // TEMP ROLLBACK (v3.2): proxy's live allowlist still rejects *-5-5 model IDs
+  // despite the server-side update — reverted to the prior model IDs so the
+  // pilot works again. Re-migrate to claude-sonnet-5-5 / claude-haiku-5-5
+  // (and bump calcRunCost's rate + the email cost label back) once confirmed
+  // live on the proxy.
+  const model=fullCtx?"claude-sonnet-4-6":"claude-haiku-4-5-20251001";
   const sys=fullCtx?buildSystemFull():buildSystem();
-  // 5.5 models reject non-default temperature (400) — no sampling override here;
-  // rely on FOREIGN_SCRIPT_RE_G filtering below for rare foreign-script tokens.
+  // Sampling params (temperature/top_p/top_k) are being phased out across all
+  // models by the API — no override here; rely on FOREIGN_SCRIPT_RE_G
+  // filtering below for rare foreign-script tokens.
   const body={model,max_tokens:4096,system:sys,messages};
   const res = await fetch(PROXY_URL,{
     method:"POST",
