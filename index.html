@@ -1490,7 +1490,9 @@ async function callClaudeOnce(messages,fullCtx) {
   // Sampling params (temperature/top_p/top_k) are being phased out across all
   // models by the API — no override here; rely on FOREIGN_SCRIPT_RE_G
   // filtering below for rare foreign-script tokens.
-  const body={model,max_tokens:4096,system:sys,messages};
+  // 5.5 models count thinking tokens against max_tokens; the full report needs
+  // more room or its JSON gets cut off before the closing brace.
+  const body={model,max_tokens:fullCtx?16000:4096,system:sys,messages};
   const res = await fetch(PROXY_URL,{
     method:"POST",
     headers:{"Content-Type":"application/json","x-access-token":accessToken},
