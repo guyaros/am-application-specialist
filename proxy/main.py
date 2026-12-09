@@ -103,7 +103,7 @@ class MessagesRequest(BaseModel):
 
     model: str
     messages: list[dict[str, Any]]
-    max_tokens: int = Field(default=2500, ge=1, le=8192)
+    max_tokens: int = Field(default=2500, ge=1, le=32000)
     system: str | None = None
     temperature: float | None = Field(default=None, ge=0.0, le=1.0)
 
@@ -180,7 +180,7 @@ async def proxy_messages(
     }
 
     try:
-        async with httpx.AsyncClient(timeout=120.0) as client:
+        async with httpx.AsyncClient(timeout=300.0) as client:
             resp = await client.post(ANTHROPIC_URL, json=payload, headers=headers)
     except httpx.RequestError as exc:
         raise HTTPException(status_code=502, detail=f"Upstream request failed: {exc}") from exc
